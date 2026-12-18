@@ -1,80 +1,49 @@
-"""Data access for the REST Countries API (https://restcountries.com)."""
+"""Local data access for countries (reads from data/countries.json)."""
 
 from __future__ import annotations
 
-import requests
+import json
+from pathlib import Path
+
 import streamlit as st
 
 from lib.i18n import fmt_int, t  # noqa: F401  (fmt_int re-exported)
 
-BASE = "https://restcountries.com/v3.1"
-TIMEOUT = 20
+DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "countries.json"
 
 
-def _get(url: str, **params):
-  resp = requests.get(url, params=params or None, timeout=TIMEOUT)
-  resp.raise_for_status()
-  return resp.json()
-
-
-def _as_list(data, label: str) -> list[dict]:
-  if isinstance(data, list):
-    return [item for item in data if isinstance(item, dict)]
-  raise ValueError(f"Unexpected response for {label}: {data}")
-
-
-@st.cache_data(ttl=60 * 60 * 24, show_spinner="Loading countries…")
+@st.cache_data(show_spinner="Loading countries…")
 def load_countries() -> list[dict]:
-  """All countries, merged from two calls (the API caps `fields` at 10)."""
-  core = _as_list(
-      _get(
-          f"{BASE}/all",
-          fields="name,cca2,cca3,flags,population,area,region,subregion,capital,latlng",
-      ),
-      "core",
-  )
-  extra = _as_list(
-      _get(f"{BASE}/all", fields="cca3,languages,currencies,translations"),
-      "extra",
-  )
-  extra_by_code = {c["cca3"]: c for c in extra if "cca3" in c}
-
-  out = []
-  for c in core:
-    if "cca3" not in c or "name" not in c:
-      continue
-    e = extra_by_code.get(c["cca3"], {})
-    out.append({
-        "code": c["cca3"],
-        "name": c["name"].get("common", c["cca3"]),
-        "official": c["name"].get("official", ""),
-        "name_fr": (
-            ((e.get("translations") or {}).get("fra") or {}).get("common", "")
-        ),
-        "flag": (c.get("flags") or {}).get("png", ""),
-        "flag_alt": (
-            (c.get("flags") or {}).get("alt") or c["name"].get("common", "")
-        ),
-        "population": c.get("population") or 0,
-        "area": c.get("area") or 0.0,
-        "region": c.get("region") or "—",
-        "subregion": c.get("subregion") or "—",
-        "capital": ", ".join(c.get("capital") or []) or "—",
-        "latlng": c.get("latlng") or [],
-        "languages": sorted((e.get("languages") or {}).values()),
-        "currencies": sorted(
-            f"{v.get('name', '?')} ({v.get('symbol', '')})".replace(" ()", "")
-            for v in (e.get("currencies") or {}).values()
-        ),
-    })
-  return sorted(out, key=lambda x: x["name"])
+  """Load all countries from the local JSON file."""
+  with DATA_FILE.open("r", encoding="utf-8") as f:
+    data = json.load(f)
+  return sorted(data, key=lambda x: x["name"])
 
 
-@st.cache_data(ttl=60 * 60 * 24, show_spinner="Loading country…")
+@st.cache_data(show_spinner="Loading country…")
 def load_detail(code: str) -> dict | None:
-  """Full record for one country (no field cap on /alpha)."""
-  data = _get(f"{BASE}/alpha/{code}")
-  return data[0] if isinstance(data, list) and data else None
+  """Return a detailed record compatible with views/detail.py."""
+  for c in load_countries():
+    if c["code"] == code:
+      return {
+          "cca3": c["code"],
+          "cca2": c.get("cca2", ""),
+          "name": {"common": c["name"], "official": c.get("official", "")},
+          "translations": {"fra": {"common": c.get("name_fr", c["name"])}},
+          "flags": {"png": c.get("flag", ""), "alt": c.get("flag_alt", "")},
+          "population": c.get("population", 0),
+          "area": c.get("area", 0.0),
+          "region": c.get("region", "—"),
+          "subregion": c.get("subregion", "—"),
+          "capital": [c["capital"]] if c.get("capital") else [],
+          "latlng": c.get("latlng", []),
+          "languages": {str(i): lang for i, lang in enumerate(c.get("languages", []))},
+          "currencies": {
+              str(i): {"name": cur, "symbol": ""}
+              for i, cur in enumerate(c.get("currencies", []))
+          },
+      }
+  return None
 
 
 def toggle_favorite(code: str) -> None:
@@ -87,10 +56,10 @@ def is_favorite(code: str) -> bool:
 
 
 def countries_or_stop() -> list[dict]:
-  """Load countries or show a friendly error and stop the page."""
+  """Load countries from local file or show an error and stop."""
   try:
     return load_countries()
-  except Exception as exc:  # network / API errors
+  except Exception as exc:
     st.error(t("api_error"))
     st.caption(t("details_err", exc=exc))
     if st.button(t("retry")):
