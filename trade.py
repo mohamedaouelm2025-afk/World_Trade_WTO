@@ -9,16 +9,50 @@ EXPLORER = ROOT / "assets" / "trade" / "index.html"
 html = EXPLORER.read_text(encoding="utf-8")
 html = html.replace('<html lang="en">', '<html lang="en" data-theme="light">', 1)
 
-# Hide the "About the data" button and the entire About / Method section
-hide_about_css = """
+# Clean neutral styling, hide "About the data" / Methods, and refine the flow layers
+custom_css = """
 <style>
+  /* Hide About button and Methods section */
   #aboutBtn,
   #about {
     display: none !important;
   }
+
+  /* Refined editorial flow-map look */
+  :root[data-theme="light"] {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --sea: #eaedf0;
+    --land: #f4f5f6;
+    --land-edge: #c9d0d6;
+    --arc-rgb: 44, 62, 80; /* Muted slate-navy arcs */
+  }
+
+  /* Soften the static arcs and sharpen the moving cargo particles */
+  canvas#arcs {
+    opacity: 0.72;
+  }
+  canvas#parts {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 2px rgba(44, 62, 80, 0.25));
+  }
+
+  /* Crisp country nodes */
+  .node circle {
+    stroke: #2c3e50;
+    stroke-width: 1.4px;
+  }
+  .node.focus circle {
+    fill: #2c3e50;
+  }
+
+  /* Subtle hover highlight for cleaner reading */
+  .country.tracked:hover {
+    filter: brightness(0.96);
+  }
 </style>
 """
-html = html.replace("</head>", hide_about_css + "</head>", 1)
+html = html.replace("</head>", custom_css + "</head>", 1)
 
 st.markdown(
     """
