@@ -335,23 +335,9 @@ table.led{width:100%;border-collapse:collapse;min-width:760px;font-size:12.5px}
     <div class="tscroll" id="ledger"></div>
   </section>
 
-  <section class="about" id="about" aria-labelledby="aboutH">
-    <h2 id="aboutH">About the data</h2>
-    <div class="warnbox"><span id="warnIcon"></span><div>
-      <h3>Read this before citing a number</h3>
-      <p>Country totals (GDP, exports, imports, product mix, services) are World Bank data. The <b>country-to-country corridor values are approximations.</b> The build environment could not reach the IMF, UN Comtrade or OECD servers, so each corridor is a curated share of the exporter's goods exports, compiled from national customs statistics (US Census, China Customs, Eurostat, Japan MoF, Korea KITA, Taiwan MoF and IMF Direction of Trade releases), rounded and interpolated between anchor years. Expect errors of roughly ±10–20% on any single corridor-year. Corridors that touch Vietnam or Bangladesh use CEPII BACI values for 2000–2024. Swapping in the IMF's bilateral series is a one-file change.</p>
-    </div></div>
-    <div>
-      <h3>Method</h3>
-      <ul>
-        <li><b>Balance</b> is exports minus imports of goods and services (national accounts), as a share of GDP. Positive is a surplus.</li>
-        <li><b>Effect on GDP growth</b> is the change in net exports divided by the previous year's GDP: how much the trade balance alone added to, or took away from, nominal GDP growth.</li>
-        <li><b>Product mix of a corridor</b> follows the exporter's overall goods mix, the World Bank's SITC groups: food and farm (0, 1, 4 and 2 minus 22, 27, 28), fuels (3), ores and metals (27, 28, 68), manufactures (5–8 minus 68). It is a proportional allocation, not a measured breakdown.</li>
-        <li><b>Services</b> have no partner breakdown here. They appear as each economy's totals by type: transport, travel, insurance and finance, and ICT and other business services.</li>
-        <li><b>2025 is preliminary.</b> It uses first-release World Bank figures. Corridor shares are carried over from 2024 except on routes the 2025 tariffs visibly moved.</li>
-        <li>Russia and Ukraine start in 1992. Hong Kong is not tracked, so goods China ships through Hong Kong count as "other partners".</li>
-      </ul>
-    </div>
+</section>
+
+</div>
   </section>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
