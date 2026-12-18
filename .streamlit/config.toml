@@ -1,0 +1,7 @@
+[theme]
+base = "light"
+primaryColor = "#2C3E50"           # Muted slate-navy accent
+backgroundColor = "#F8F9FA"        # Clean off-white background
+secondaryBackgroundColor = "#FFFFFF" # Crisp white panels/cards
+textColor = "#1F2933"              # High-contrast dark charcoal text
+font = "sans serif"
